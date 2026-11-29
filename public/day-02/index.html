@@ -147,7 +147,7 @@ svg .m2{font-family:var(--f-mono)}
 
   <section class="card" aria-labelledby="h-lv">
     <h2 id="h-lv">٢. الرقم نفسه على كل المستويات</h2>
-    <p>مولّد ومحوّلا رفع وخفض. حرّك الوحدة النسبية: الكيلوفولت يختلف في كل قضيب، والرقم النسبي واحد. المحوّل المثالي يصبح <span class="en">1 : 1</span>.</p>
+    <p>مولّد وثلاثة محولات: رفع إلى النقل، ثم خفض إلى <span class="en">132 kV</span>، ثم خفض إلى التوزيع. حرّك الوحدة النسبية: الكيلوفولت يختلف في كل قضيب، والرقم النسبي واحد، لأن كل محوّل مثالي يصبح <span class="en">1 : 1</span>.</p>
     <svg viewBox="0 0 520 200" id="oneline" aria-label="مخطط أحادي الخط لثلاثة مستويات جهد">
       <line x1="40" y1="100" x2="500" y2="100" stroke="#1F3A5f" stroke-width="3"/>
       <circle cx="40" cy="100" r="18" fill="#132a49" stroke="#22D3EE" stroke-width="3"/>
@@ -227,7 +227,7 @@ $('inPU').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace
 $('sV').addEventListener('input',e=>{kv=e.target.value/1000*vb;draw('s')});
 // one-line: G(13.8) -T1- 380 -T2- 132 -T3- 13.8
 const LV=[[110,380,'#22D3EE'],[290,132,'#FBBF24'],[460,13.8,'#34D399']];
-(function(){const t=$('tx');[70,220,390].forEach(x=>t.insertAdjacentHTML('beforeend',`<circle cx="${x-7}" cy="100" r="12" fill="#0F2038" stroke="#C7D7EE" stroke-width="2.5"/><circle cx="${x+7}" cy="100" r="12" fill="none" stroke="#C7D7EE" stroke-width="2.5"/>`));
+(function(){const t=$('tx');[[70,'13.8/380'],[220,'380/132'],[390,'132/13.8']].forEach(([x,r])=>t.insertAdjacentHTML('beforeend',`<text x="${x}" y="80" text-anchor="middle" fill="#C7D7EE" font-size="10.5" class="m2">${r}</text><circle cx="${x-7}" cy="100" r="12" fill="#0F2038" stroke="#C7D7EE" stroke-width="2.5"/><circle cx="${x+7}" cy="100" r="12" fill="none" stroke="#C7D7EE" stroke-width="2.5"/>`));
   t.insertAdjacentHTML('beforeend',`<text x="40" y="140" text-anchor="middle" fill="#93A9C6" font-size="12" class="m2">G 13.8 kV</text>`);
   const g=$('busg');LV.forEach(([x,b,c],i)=>g.insertAdjacentHTML('beforeend',`<line x1="${x}" y1="70" x2="${x}" y2="130" stroke="${c}" stroke-width="7" stroke-linecap="round"/><text x="${x}" y="54" text-anchor="middle" fill="${c}" font-size="13" class="m2">${b} kV bus</text><text id="lk${i}" x="${x}" y="158" text-anchor="middle" fill="#fff" font-size="17" font-weight="600" class="m2"></text><text id="lp${i}" x="${x}" y="182" text-anchor="middle" fill="#22D3EE" font-size="14" class="m2"></text>`))})();
 function drawLV(){const p=$('sPU').value/1000;$('oPU').textContent=fmt(p,3)+' p.u.';

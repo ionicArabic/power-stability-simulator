@@ -82,6 +82,13 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
 .note p{margin:0}
+/* JITTER-FIX: keep the sticky status strip a constant height so the page never jumps */
+.verdict{min-height:66px;align-items:center}
+.verdict b{white-space:nowrap}
+.verdict span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;height:2.9em}
+.m small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{height:1.5em;line-height:1.5em;overflow:hidden}
+.status{overflow-anchor:none}
 @media (max-width:380px){.m .v{font-size:16px}.events{grid-template-columns:1fr}}
 </style>
 

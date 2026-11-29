@@ -78,6 +78,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
 .chips span{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
 .chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
 .chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.chips.speed{margin-bottom:10px}.chips .spnote{font-size:12px;margin-inline-start:2px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
@@ -112,6 +113,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
 
   <section class="card" aria-labelledby="h-ev">
     <h2 id="h-ev">أطلِق اضطراباً <span class="en" style="font-size:12px;color:var(--muted)">Disturbance</span></h2>
+    <div class="chips speed" role="group" aria-label="سرعة المحاكاة"><span>سرعة العرض <span class="en">Speed</span></span><button class="chip" type="button" data-s="1" aria-pressed="true">1×</button><button class="chip" type="button" data-s="0.5" aria-pressed="false">0.5×</button><button class="chip" type="button" data-s="0.25" aria-pressed="false">0.25×</button><span class="spnote">التبطيء يكشف التأرجحات السريعة</span></div>
     <div class="events">
       <button class="ev" id="eTrip" type="button">خروج وحدة توليد<small>−60 MW</small></button>
       <button class="ev" id="eLoad" type="button">زيادة مفاجئة في الحمل<small>+40 MW</small></button>
@@ -167,14 +169,16 @@ const K=Math.PI*f0/H*1, Pm=0.8, Pmax=2.0, Pf=0.3, cD=0.9; // K = w0/(2H)
 const d0=Math.asin(Pm/Pmax);
 let st, hist;
 function init(){
-  st={t:0,df:0,pg:0,V:1,d:d0,w:0,fault:0,lost:false,lostT:0,G:+$('sG').value,L:+$('sL').value,Q:+$('sQ').value,res:st?st.res:80};
+  st={t:0,df:0,pg:0,V:1,d:d0,w:0,fault:0,lost:false,lostT:0,calmT:9,peakT:9,G:+$('sG').value,L:+$('sL').value,Q:+$('sQ').value,res:st?st.res:80};
   hist=[];
 }
 st=null;init();
 function setSlider(id,val){const s=$(id);s.value=Math.max(+s.min,Math.min(+s.max,val));read()}
 function read(){st.G=+$('sG').value;st.L=+$('sL').value;st.Q=+$('sQ').value;$('oG').textContent=st.G+' MW';$('oL').textContent=st.L+' MW';$('oQ').textContent=st.Q+' MVAr'}
 ['sG','sL','sQ'].forEach(id=>$(id).addEventListener('input',read));
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));st.res=+b.dataset.r}));
+document.querySelectorAll('.chip[data-r]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));st.res=+b.dataset.r}));
+let speed=1;
+document.querySelectorAll('.chip[data-s]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));speed=+b.dataset.s}));
 $('eTrip').onclick=()=>setSlider('sG',st.G-60);
 $('eLoad').onclick=()=>setSlider('sL',st.L+40);
 $('eCap').onclick=()=>setSlider('sQ',st.Q-100);
@@ -202,6 +206,9 @@ function step(dt){
     st.w+=a*dt;st.d+=st.w*dt;
     if(st.fault>0)st.fault=Math.max(0,st.fault-dt);
     if(st.d>Math.PI){st.lost=true;st.lostT=0}
+    // hold the swing/peak state briefly so the verdict does not flicker at each turning point (w=0)
+    const moving=Math.abs(st.w)>0.05||Math.abs(st.d-d0)>0.02||st.fault>0;
+    st.calmT=moving?0:st.calmT+dt;st.peakT=st.d*180/Math.PI>110?0:st.peakT+dt;
   }else{st.lostT+=dt;st.d+=Math.max(st.w,2)*dt;}
 }
 const fBand=f=>Math.abs(f-60)<=0.2?0:Math.abs(f-60)<=0.7?1:2;
@@ -210,8 +217,8 @@ const COL=[C.green,C.amber,C.coral];
 function status(){
   const f=f0+st.df,V=st.V,deg=st.d*180/Math.PI;
   const fb=fBand(f),vb=vBand(V);
-  const swinging=Math.abs(st.w)>0.05||st.fault>0;
-  const ab=st.lost?2:(deg>110?2:swinging?1:0);
+  const swinging=st.calmT<0.8;
+  const ab=st.lost?2:(st.peakT<0.8?2:swinging?1:0);
   const worst=Math.max(fb,vb,ab);
   let word=['مستقرة','تحت الاضطراب','غير مستقرة'][worst],why='الموازين الثلاثة داخل النطاق الطبيعي.';
   if(st.lost)why='فقد المولّد التزامن. في الواقع تفصله الحماية فوراً.';
@@ -265,7 +272,7 @@ function drawB(){
   c.fillStyle=C.coral;c.fillText('قمة التل',X(dU),Y(U(dU))-44);
   // ball
   const d=Math.min(st.d,dh+0.6);const bx=X(Math.min(d,dh)),by=st.d>dh?Y(U(dh))+(st.d-dh)*300:Y(U(Math.max(dl,d)));
-  const col=st.lost?C.coral:Math.abs(st.w)>0.05||st.fault>0?C.amber:C.white;
+  const col=st.lost?C.coral:st.calmT<0.8?C.amber:C.white;
   c.fillStyle=col;c.beginPath();c.arc(bx,by-16,16,0,7);c.fill();
   c.fillStyle=C.muted;c.font='28px "IBM Plex Mono",monospace';c.textAlign='left';c.fillText('rotor angle δ →',50,40);
   if(st.fault>0){c.fillStyle=C.amber;c.textAlign='right';c.font='600 32px "IBM Plex Mono",monospace';c.fillText('FAULT ON',W-50,40)}
@@ -293,12 +300,12 @@ function paint(){
   $('vF').textContent=s.f.toFixed(2);$('vV').textContent=s.V.toFixed(3);$('vA').textContent=st.lost?'>180':s.deg.toFixed(1);
   $('mF').style.setProperty('--st',COL[s.fb]);$('mV').style.setProperty('--st',COL[s.vb]);$('mA').style.setProperty('--st',COL[s.ab]);
   $('verdict').style.setProperty('--st',COL[s.worst]);$('vWord').textContent=s.word;$('vWhy').textContent=s.why;
-  $('bMsg').textContent=st.lost?'عبرت الكرة قمة التل: فقد المولّد التزامن. اضغط «إعادة الضبط».':st.fault>0?'العطل يخفض القدرة التي يستطيع المولّد تسليمها، فيتسارع الدوّار وتُدفع الكرة نحو قمة التل.':Math.abs(st.w)>0.05?'الكرة تتأرجح داخل الوعاء. التخميد يخفّف كل تأرجحة حتى تستقر في القاع.':'الكرة في قاع الوعاء: المولّد متزامن مع الشبكة. العطل يدفع الكرة، فإن عبرت قمة التل يفقد المولّد التزامن.';
+  $('bMsg').textContent=st.lost?'عبرت الكرة قمة التل: فقد المولّد التزامن. اضغط «إعادة الضبط».':st.fault>0?'العطل يخفض القدرة التي يستطيع المولّد تسليمها، فيتسارع الدوّار وتُدفع الكرة نحو قمة التل.':st.calmT<0.8?'الكرة تتأرجح داخل الوعاء. التخميد يخفّف كل تأرجحة حتى تستقر في القاع.':'الكرة في قاع الوعاء: المولّد متزامن مع الشبكة. العطل يدفع الكرة، فإن عبرت قمة التل يفقد المولّد التزامن.';
   drawT();drawB();drawL();
 }
 let last=performance.now(),acc=0,lastH=-1;
 function frame(n){
-  let dt=Math.min(0.1,(n-last)/1000);last=n;
+  let dt=Math.min(0.1,(n-last)/1000)*speed;last=n;
   const sub=Math.ceil(dt/0.002);for(let i=0;i<sub;i++)step(dt/sub);
   if(st.t-lastH>=0.1){hist.push({t:st.t,f:f0+st.df,V:st.V});lastH=st.t;while(hist.length&&hist[0].t<st.t-30)hist.shift()}
   paint();requestAnimationFrame(frame);

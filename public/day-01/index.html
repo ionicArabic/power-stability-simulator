@@ -78,7 +78,9 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
 .chips span{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
 .chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
 .chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
-.chips.speed{margin-bottom:10px}.chips .spnote{font-size:12px;margin-inline-start:2px}
+.chips.speed{margin-bottom:10px}
+/* label on its own line, the buttons share one row */
+.chips>span:first-child{flex-basis:100%}.chips .chip{flex:1 1 0;min-width:0;text-align:center}.chips .spnote{flex-basis:100%}.chips .spnote{font-size:12px;margin-inline-start:2px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}

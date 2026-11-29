@@ -51,6 +51,7 @@ header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
 .chips>span{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
 .chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
 .chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.chips>span:first-child{flex-basis:100%}.chips .chip{flex:1 1 0;min-width:0;text-align:center} /* label on its own line, buttons in one row */
 .status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
 .verdict{display:flex;align-items:center;gap:10px;min-height:66px;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
 .verdict b{font-family:var(--f-display);white-space:nowrap;color:var(--st,var(--green))}

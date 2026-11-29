@@ -46,6 +46,16 @@ header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
 .ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
 .en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
 .note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+/* OPTIONAL (time-domain sims): speed chips + a sticky status strip with a fixed height, so the page never jumps */
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips>span{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
+.chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;min-height:66px;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.verdict b{font-family:var(--f-display);white-space:nowrap;color:var(--st,var(--green))}
+.verdict span{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;height:2.9em}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <div class="wrap">
   <a class="back" href="../">→ كل أيام السلسلة</a>
@@ -56,9 +66,29 @@ header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
     <span class="ill">قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
   </header>
   <main>
+    <!-- OPTIONAL (time-domain sims; delete for static ones): status strip. Keep every "why" message short;
+         the strip is a fixed 2-line height, so nothing below it moves when the message changes. -->
+    <div class="status"><div class="verdict" id="verdict"><b id="vWord">مستقرة</b><span id="vWhy">…</span></div></div>
+
+    <!-- OPTIONAL (time-domain sims): playback speed. Place it at the top of the controls card. -->
+    <div class="chips" role="group" aria-label="سرعة المحاكاة"><span>سرعة العرض <span class="en">Speed</span></span><button class="chip" type="button" data-s="1" aria-pressed="true">1×</button><button class="chip" type="button" data-s="0.5" aria-pressed="false">0.5×</button><button class="chip" type="button" data-s="0.25" aria-pressed="false">0.25×</button></div>
+
     <!-- SIMULATION GOES HERE -->
   </main>
   <div class="note"><p>اليوم {{N_AR}} من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p></div>
 </div>
+<script>
+/* OPTIONAL SimKit for time-domain sims (delete for static ones).
+   - SimKit.speed: multiply the frame dt by it (1, 0.5, 0.25). Default 1× keeps video renders unchanged.
+       let dt=Math.min(0.1,(now-last)/1000)*SimKit.speed;
+   - SimKit.settle(key,moving,dt,hold): call once per integration step. Returns true while the quantity is moving
+     or moved less than `hold` s ago (default 0.8). Use it for any "swinging / under disturbance" state instead of
+     testing an instantaneous value like |w|>eps, which passes through zero at each swing peak and makes the
+     verdict flicker. For "moving", test the deviation from equilibrium too, e.g.
+       const swinging=SimKit.settle('rotor',Math.abs(w)>0.05||Math.abs(d-d0)>0.02||fault>0,dt);
+     Use the same hold for brief alarm states (e.g. angle > 110°) so they do not blink at each peak. */
+const SimKit=(()=>{const t={};const k={speed:1,settle(key,moving,dt,hold=0.8){t[key]=moving?0:(t[key]??9)+dt;return t[key]<hold},reset(){for(const x in t)delete t[x]}};
+document.querySelectorAll('.chip[data-s]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));k.speed=+b.dataset.s}));return k})();
+</script>
 </body>
 </html>

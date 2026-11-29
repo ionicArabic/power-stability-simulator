@@ -25,6 +25,7 @@ If you want to keep the current simulator, put it in `public/grid-simulator/inde
 1. Copy `templates/day-template.html` to `public/day-02/index.html`.
 2. Replace every `{{...}}`: `{{NN}}` = 02, `{{N_AR}}` = ٢, `{{SIM_NAME}}`, `{{DAY_TITLE}}`, `{{ONE_SENTENCE}}`.
 3. Put the simulation inside `<main>`.
+   For a time-domain sim, keep the optional status strip, speed chips (1×/0.5×/0.25×) and `SimKit` script: multiply the frame dt by `SimKit.speed`, and drive any "swinging/under disturbance" state with `SimKit.settle(...)` so the verdict does not flicker. Keep status messages short (the strip is a fixed 2 lines). For a static sim, delete those three pieces.
 4. Add `public/day-02/og.png` (1200×630, same style as day-01/og.png).
 5. In `public/index.html`, change `const LIVE=[1];` to `const LIVE=[1,2];`.
 6. Deploy. Never edit or rename a day folder after its post is live.

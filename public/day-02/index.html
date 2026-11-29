@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حاسبة الوحدة النسبية: لغة الأرقام في الشبكة</title>
+<meta name="description" content="اختر الأساس وحرّك الجهد، وقارن 380 و132 و13.8 kV برقم واحد. اليوم ٢ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://power-system-simulations.netlify.app/day-02/">
+<meta name="theme-color" content="#0A1628">
+<!-- Link previews (LinkedIn, X, WhatsApp, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="حاسبة الوحدة النسبية: لغة الأرقام في الشبكة">
+<meta property="og:description" content="اختر الأساس وحرّك الجهد، وقارن 380 و132 و13.8 kV برقم واحد. اليوم ٢ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://power-system-simulations.netlify.app/day-02/">
+<meta property="og:image" content="https://power-system-simulations.netlify.app/day-02/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="حاسبة الوحدة النسبية: لغة الأرقام في الشبكة">
+<meta name="twitter:description" content="اختر الأساس وحرّك الجهد، وقارن 380 و132 و13.8 kV برقم واحد. اليوم ٢ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta name="twitter:image" content="https://power-system-simulations.netlify.app/day-02/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<main>
+<style>
+/* Layout: one phone column. Sticky status strip (verdict + kV / p.u. / base), then converter, same-p.u.-on-every-level one-line, base calculator, weakest-bus challenge. Series brand: dark navy, cyan/amber/green, coral only for out of range. */
+:root{
+  --bg:#0A1628; --panel:#0F2038; --panel-2:#132a49; --line:#1F3A5f;
+  --fg:#E8F0FA; --muted:#93A9C6; --white:#FFFFFF;
+  --cyan:#22D3EE; --green:#34D399; --amber:#FBBF24; --coral:#FB7185; --ice:#C7D7EE;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;display:grid;gap:16px}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);direction:ltr;text-align:right}
+.eyebrow b{color:var(--cyan);font-weight:600}
+header{display:grid;gap:6px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.ill{display:inline-block;font-size:12px;color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:6px;padding:1px 8px;justify-self:start}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.verdict{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);height:62px;overflow:hidden}
+.verdict b{min-width:92px}
+.verdict span#vWhy{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.m{height:62px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;color:var(--st,var(--green));flex:none}
+.verdict span{font-size:13px;color:var(--ice);min-width:0}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips span.l{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
+.chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
+.io{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.io label{display:grid;gap:3px;font-size:12.5px;color:var(--muted)}
+.io input{width:100%;font-family:var(--f-mono);font-size:20px;font-weight:600;direction:ltr;text-align:right;background:var(--panel-2);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.io .eq{font-family:var(--f-mono);color:var(--cyan);font-size:20px;padding-bottom:10px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:14px}
+.formula b{color:var(--cyan);font-weight:600}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.out small{display:block;color:var(--muted);font-size:12px}
+.out b{font-family:var(--f-mono);font-size:18px;color:var(--white);direction:ltr;display:block;text-align:right;white-space:nowrap}
+.buses{display:grid;gap:8px}
+.bus{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:start;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.bus b{font-family:var(--f-display);font-size:15px}
+.bus .r{font-family:var(--f-mono);direction:ltr;font-size:15px;color:var(--white)}
+.bus .bar{grid-column:1/-1;height:8px;border-radius:4px;background:#0b1a30;overflow:hidden;direction:ltr;opacity:0;transition:opacity .3s}
+.bus .bar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .6s}
+.bus .pu{grid-column:1/-1;font-family:var(--f-mono);direction:ltr;text-align:right;font-size:13px;color:var(--muted);min-height:1.2em}
+.bus[aria-pressed="true"]{border-color:var(--cyan)}
+.reveal .bus .bar{opacity:1}
+.bus.weak{border-color:var(--amber)}
+.bus.weak .bar i{background:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:1.6em}
+.ans b{color:var(--amber)}
+.btn2{border:1px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:10px;padding:8px;font-size:14px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}.io input{font-size:17px}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../" style="color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 02</b> · Power System Stability · Interactive</div>
+    <h1>حاسبة الوحدة النسبية</h1>
+    <p>الكيلوفولت يخبرك بالقيمة، والوحدة النسبية <span class="en">p.u.</span> تخبرك بالحالة. اختر الأساس، وحرّك الجهد، وقارن المستويات كلها برقم واحد.</p>
+    <span class="ill">قيم ونطاقات توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">ضمن النطاق</b><span id="vWhy">الجهد قريب من قيمته الاسمية.</span></div>
+    <div class="meters">
+      <div class="m" style="--c:var(--amber)"><small>الجهد الفعلي</small><div class="v"><span id="mKV">225.4</span><i>kV</i></div></div>
+      <div class="m" id="mPUc"><small>الوحدة النسبية</small><div class="v"><span id="mPU">0.980</span><i>p.u.</i></div></div>
+      <div class="m" style="--c:var(--muted)"><small>الأساس <span class="en">V<sub>base</sub></span></small><div class="v"><span id="mB">230</span><i>kV</i></div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-cv">
+    <h2 id="h-cv">١. حوّل بين <span class="en">kV</span> و<span class="en">p.u.</span></h2>
+    <div class="chips" id="baseChips" role="group" aria-label="جهد الأساس"><span class="l">الأساس:</span></div>
+    <div class="io">
+      <label>القيمة الفعلية <span class="en">kV</span><input id="inKV" inputmode="decimal" value="225.4" aria-label="القيمة الفعلية بالكيلوفولت"></label>
+      <span class="eq">⇄</span>
+      <label>الوحدة النسبية <span class="en">p.u.</span><input id="inPU" inputmode="decimal" value="0.980" aria-label="القيمة بالوحدة النسبية"></label>
+    </div>
+    <div class="ctl"><label for="sV"><span>حرّك الجهد</span><output id="oV" class="en">98.0 %</output></label>
+      <input type="range" id="sV" min="850" max="1150" step="1" value="980"></div>
+    <svg viewBox="0 0 520 96" aria-label="مقياس الوحدة النسبية">
+      <rect x="20" y="30" width="480" height="22" rx="4" fill="#0b1a30"/>
+      <g id="zones"></g>
+      <g id="ticks"></g>
+      <g id="needle"><line x1="0" y1="18" x2="0" y2="62" stroke="#fff" stroke-width="3"/><circle cx="0" cy="18" r="5" fill="#fff"/></g>
+      <text x="260" y="92" text-anchor="middle" fill="#93A9C6" font-size="11" class="m2">illustrative bands · green 0.95–1.05 · amber 0.90–1.10</text>
+    </svg>
+    <div class="formula"><b>p.u.</b> = actual ÷ base &nbsp;·&nbsp; <span id="fx">225.4 ÷ 230 = 0.980</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-lv">
+    <h2 id="h-lv">٢. الرقم نفسه على كل المستويات</h2>
+    <p>مولّد ومحوّلا رفع وخفض. حرّك الوحدة النسبية: الكيلوفولت يختلف في كل قضيب، والرقم النسبي واحد. المحوّل المثالي يصبح <span class="en">1 : 1</span>.</p>
+    <svg viewBox="0 0 520 200" id="oneline" aria-label="مخطط أحادي الخط لثلاثة مستويات جهد">
+      <line x1="40" y1="100" x2="500" y2="100" stroke="#1F3A5f" stroke-width="3"/>
+      <circle cx="40" cy="100" r="18" fill="#132a49" stroke="#22D3EE" stroke-width="3"/>
+      <path d="M30 100 q5 -9 10 0 t10 0" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
+      <g id="tx"></g>
+      <g id="busg"></g>
+    </svg>
+    <div class="ctl"><label for="sPU"><span>الجهد على كل المستويات</span><output id="oPU" class="en">0.980 p.u.</output></label>
+      <input type="range" id="sPU" min="900" max="1100" step="1" value="980"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-base">
+    <h2 id="h-base">٣. أساس واحد للقدرة، وأساس لكل جهد</h2>
+    <div class="chips" id="sChips" role="group" aria-label="أساس القدرة"><span class="l">أساس القدرة <span class="en">S<sub>base</sub></span>:</span></div>
+    <div class="chips" id="vChips" role="group" aria-label="أساس الجهد"><span class="l">أساس الجهد:</span></div>
+    <div class="grid2">
+      <div class="out"><small>أساس التيار <span class="en">I<sub>base</sub> = S ÷ (√3·V)</span></small><b id="oI">—</b></div>
+      <div class="out"><small>أساس المعاوقة <span class="en">Z<sub>base</sub> = V² ÷ S</span></small><b id="oZ">—</b></div>
+    </div>
+    <h2 style="font-size:15px;margin-top:4px">تغيير الأساس لمعاوقة محوّل</h2>
+    <div class="ctl"><label for="sT"><span>قدرة المحوّل على لوحة البيانات</span><output id="oT" class="en">50 MVA</output></label>
+      <input type="range" id="sT" min="10" max="500" step="10" value="50"></div>
+    <div class="ctl"><label for="sZ"><span>معاوقته على أساسه</span><output id="oZt" class="en">0.10 p.u.</output></label>
+      <input type="range" id="sZ" min="4" max="20" step="1" value="10"></div>
+    <div class="formula" id="fz">Z<sub>new</sub> = 0.10 × (100 ÷ 50) = <b>0.200 p.u.</b></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-q">
+    <h2 id="h-q">٤. تحدٍّ: أي قضيب أضعف؟</h2>
+    <p>ثلاث قراءات من غرفة التحكم. اختر القضيب الأبعد عن قيمته الاسمية، ثم اكشف الإجابة.</p>
+    <div class="buses" id="buses"></div>
+    <button class="btn2" id="reveal" type="button">اكشف بالوحدة النسبية</button>
+    <div class="ans" id="ans" aria-live="polite"></div>
+  </section>
+
+  <div class="note">
+    <p><b>كيف تعمل الحاسبة:</b> القيمة بالوحدة النسبية = القيمة الفعلية ÷ قيمة الأساس. نختار أساس قدرة واحداً للشبكة كلها، وأساس جهد لكل مستوى يساوي جهده الاسمي، ثم نشتق أساس التيار والمعاوقة منهما.</p>
+    <p>نطاقات الألوان في المقياس توضيحية فقط، وحدود التشغيل الفعلية تحددها معايير كل شبكة.</p>
+    <p>اليوم ٢ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a> · قيم توضيحية لأغراض تعليمية.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const BASES=[380,230,132,110,69,33,13.8];
+const SB=[100,500,1000];
+let vb=230, kv=225.4, pu=kv/vb, sb=100, vb2=380;
+const fmt=(x,d)=>x.toFixed(d);
+const kvd=b=>b<50?2:1;
+const col=p=>p<0.90||p>1.10?'var(--coral)':(p<0.95||p>1.05?'var(--amber)':'var(--green)');
+// chips
+function chips(host,list,cur,unit,on){host.querySelectorAll('.chip').forEach(c=>c.remove());
+  list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v+' '+unit;b.dataset.v=v;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>on(v);host.appendChild(b)})}
+function mark(host,cur){host.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===cur))}
+// gauge
+const X=p=>20+(p-0.85)/0.30*480;
+(function(){const z=$('zones');[[0.85,0.90,'#FB7185'],[0.90,0.95,'#FBBF24'],[0.95,1.05,'#34D399'],[1.05,1.10,'#FBBF24'],[1.10,1.15,'#FB7185']].forEach(([a,b,c])=>z.insertAdjacentHTML('beforeend',`<rect x="${X(a)}" y="30" width="${X(b)-X(a)}" height="22" fill="${c}" opacity=".35"/>`));
+  const t=$('ticks');[0.85,0.90,0.95,1.00,1.05,1.10,1.15].forEach(v=>t.insertAdjacentHTML('beforeend',`<line x1="${X(v)}" y1="52" x2="${X(v)}" y2="60" stroke="#93A9C6" stroke-width="1.5"/><text x="${X(v)}" y="74" text-anchor="middle" fill="${v===1?'#22D3EE':'#93A9C6'}" font-size="12" class="m2">${v.toFixed(2)}</text>`))})();
+function draw(src){
+  pu=kv/vb;
+  if(src!=='kv')$('inKV').value=fmt(kv,kvd(vb));
+  if(src!=='pu')$('inPU').value=fmt(pu,3);
+  if(src!=='s')$('sV').value=Math.round(Math.max(0.85,Math.min(1.15,pu))*1000);
+  $('oV').textContent=fmt(pu*100,1)+' %';
+  $('mKV').textContent=fmt(kv,kvd(vb));$('mPU').textContent=fmt(pu,3);$('mB').textContent=vb;
+  $('fx').textContent=`${fmt(kv,kvd(vb))} ÷ ${vb} = ${fmt(pu,3)}`;
+  $('needle').setAttribute('transform',`translate(${X(Math.max(0.85,Math.min(1.15,pu)))},0)`);
+  const c=col(pu);$('mPUc').style.setProperty('--c',c);$('verdict').style.setProperty('--st',c);
+  $('vWord').textContent=c==='var(--green)'?'ضمن النطاق':c==='var(--amber)'?'قرب الحد':'خارج النطاق';
+  $('vWhy').textContent=c==='var(--green)'?'قريب من قيمته الاسمية (نطاق توضيحي).':pu<1?'أقل من الاسمي بنسبة '+fmt((1-pu)*100,1)+'%.':'أعلى من الاسمي بنسبة '+fmt((pu-1)*100,1)+'%.';
+}
+function setBase(v){const p=pu;vb=v;kv=p*vb;mark($('baseChips'),v);draw()}
+chips($('baseChips'),BASES,vb,'kV',setBase);
+$('inKV').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(v>0){kv=v;draw('kv')}});
+$('inPU').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(v>0){kv=v*vb;draw('pu')}});
+$('sV').addEventListener('input',e=>{kv=e.target.value/1000*vb;draw('s')});
+// one-line: G(13.8) -T1- 380 -T2- 132 -T3- 13.8
+const LV=[[110,380,'#22D3EE'],[290,132,'#FBBF24'],[460,13.8,'#34D399']];
+(function(){const t=$('tx');[70,220,390].forEach(x=>t.insertAdjacentHTML('beforeend',`<circle cx="${x-7}" cy="100" r="12" fill="#0F2038" stroke="#C7D7EE" stroke-width="2.5"/><circle cx="${x+7}" cy="100" r="12" fill="none" stroke="#C7D7EE" stroke-width="2.5"/>`));
+  t.insertAdjacentHTML('beforeend',`<text x="40" y="140" text-anchor="middle" fill="#93A9C6" font-size="12" class="m2">G 13.8 kV</text>`);
+  const g=$('busg');LV.forEach(([x,b,c],i)=>g.insertAdjacentHTML('beforeend',`<line x1="${x}" y1="70" x2="${x}" y2="130" stroke="${c}" stroke-width="7" stroke-linecap="round"/><text x="${x}" y="54" text-anchor="middle" fill="${c}" font-size="13" class="m2">${b} kV bus</text><text id="lk${i}" x="${x}" y="158" text-anchor="middle" fill="#fff" font-size="17" font-weight="600" class="m2"></text><text id="lp${i}" x="${x}" y="182" text-anchor="middle" fill="#22D3EE" font-size="14" class="m2"></text>`))})();
+function drawLV(){const p=$('sPU').value/1000;$('oPU').textContent=fmt(p,3)+' p.u.';
+  LV.forEach(([x,b],i)=>{$('lk'+i).textContent=fmt(p*b,b<50?2:1)+' kV';$('lp'+i).textContent=fmt(p,3)+' p.u.'})}
+$('sPU').addEventListener('input',drawLV);
+// base calculator
+function drawB(){const I=sb*1e6/(Math.sqrt(3)*vb2*1e3),Z=vb2*vb2/sb;
+  $('oI').textContent=I>=1000?fmt(I/1000,2)+' kA':fmt(I,0)+' A';$('oZ').textContent=(Z>=100?fmt(Z,0):Z>=10?fmt(Z,1):fmt(Z,3))+' Ω';
+  const st=+$('sT').value,zt=$('sZ').value/100;$('oT').textContent=st+' MVA';$('oZt').textContent=fmt(zt,2)+' p.u.';
+  $('fz').innerHTML=`Z<sub>new</sub> = ${fmt(zt,2)} × (${sb} ÷ ${st}) = <b>${fmt(zt*sb/st,3)} p.u.</b>`}
+chips($('sChips'),SB,sb,'MVA',v=>{sb=v;mark($('sChips'),v);drawB()});
+chips($('vChips'),BASES,vb2,'kV',v=>{vb2=v;mark($('vChips'),v);drawB()});
+$('sT').addEventListener('input',drawB);$('sZ').addEventListener('input',drawB);
+// challenge
+const Q=[['قضيب 380 kV','372 kV',372,380],['قضيب 132 kV','128 kV',128,132],['قضيب 13.8 kV','13.5 kV',13.5,13.8]];
+let pick=-1;const weak=1;
+Q.forEach(([n,r,a,b],i)=>$('buses').insertAdjacentHTML('beforeend',`<button type="button" class="bus" id="q${i}" aria-pressed="false"><b>${n.replace(/([\d.]+ kV)/,'<span class="en">$1</span>')}</b><span class="r">${r}</span><span class="pu" id="qp${i}"></span><span class="bar"><i id="qb${i}"></i></span></button>`));
+Q.forEach((_,i)=>$('q'+i).onclick=()=>{pick=i;Q.forEach((_,j)=>$('q'+j).setAttribute('aria-pressed',j===i))});
+$('reveal').onclick=()=>{$('buses').classList.add('reveal');
+  Q.forEach(([n,r,a,b],i)=>{const p=a/b;$('qp'+i).textContent=`${a} ÷ ${b} = ${fmt(p,3)} p.u. · −${fmt(b-a,1)} kV`;$('qb'+i).style.width=((p-0.9)/0.1*100)+'%';$('q'+i).classList.toggle('weak',i===weak)});
+  $('ans').innerHTML=(pick<0?'':pick===weak?'إجابتك صحيحة. ':'ليست هذه. ')+'الأضعف <b>قضيب <span class="en">132 kV</span></b> عند <span class="en">0.970 p.u.</span> رغم أن انخفاضه <span class="en">4 kV</span> فقط، بينما انخفض قضيب <span class="en">380 kV</span> بمقدار <span class="en">8 kV</span> وبقي عند <span class="en">0.979 p.u.</span>'};
+window.resetQ=()=>{pick=-1;$('buses').classList.remove('reveal');$('ans').textContent='';Q.forEach((_,i)=>{$('q'+i).setAttribute('aria-pressed','false');$('q'+i).classList.remove('weak');$('qp'+i).textContent='';$('qb'+i).style.width='0'})};
+draw();drawLV();drawB();
+})();
+</script>
+</main>
+</body>
+</html>

@@ -18,7 +18,7 @@ netlify-site/
 **Option B, GitHub (recommended):** push the whole `netlify-site` folder to a repo, then in Netlify
 choose Site configuration → Build & deploy → Link repository. No build command. Every push publishes.
 
-Deploying replaces whatever is at the root of power-stability-simulator.netlify.app today.
+Deploying replaces whatever is at the root of power-system-simulations.netlify.app today.
 If you want to keep the current simulator, put it in `public/grid-simulator/index.html` first.
 
 ## Add a new day (e.g. day 2)

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ميزان الشبكة: ماذا يعني أن تكون الشبكة «مستقرة»؟</title>
+<meta name="description" content="محاكاة تفاعلية على الجوال: أطلِق اضطراباً وشاهد هل تعود الشبكة إلى التوازن. اليوم ١ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://power-stability-simulator.netlify.app/day-01/">
+<meta name="theme-color" content="#0A1628">
+<!-- Link previews (LinkedIn, X, WhatsApp, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="ميزان الشبكة: ماذا يعني أن تكون الشبكة «مستقرة»؟">
+<meta property="og:description" content="محاكاة تفاعلية على الجوال: أطلِق اضطراباً وشاهد هل تعود الشبكة إلى التوازن. اليوم ١ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://power-stability-simulator.netlify.app/day-01/">
+<meta property="og:image" content="https://power-stability-simulator.netlify.app/day-01/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ميزان الشبكة: ماذا يعني أن تكون الشبكة «مستقرة»؟">
+<meta name="twitter:description" content="محاكاة تفاعلية على الجوال: أطلِق اضطراباً وشاهد هل تعود الشبكة إلى التوازن. اليوم ١ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta name="twitter:image" content="https://power-stability-simulator.netlify.app/day-01/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body style="margin:0">
+<style>
+/* Layout: one phone column. Sticky status strip (verdict + 3 meters), then disturbance buttons, trend chart, ball-in-bowl, balance + sliders. Single dark-navy look (series brand). */
+:root{
+  --bg:#0A1628; --panel:#0F2038; --panel-2:#132a49; --line:#1F3A5f;
+  --fg:#E8F0FA; --muted:#93A9C6; --white:#FFFFFF;
+  --cyan:#22D3EE; --green:#34D399; --amber:#FBBF24; --coral:#FB7185; --ice:#C7D7EE;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;display:grid;gap:16px}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);direction:ltr;text-align:right}
+.eyebrow b{color:var(--cyan);font-weight:600}
+header{display:grid;gap:6px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.ill{display:inline-block;font-size:12px;color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:6px;padding:1px 8px;justify-self:start}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.verdict{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;color:var(--st,var(--green));flex:none}
+.verdict span{font-size:13px;color:var(--ice);min-width:0}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--st,var(--green));border-radius:10px;padding:6px 9px;min-width:0}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.events{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer}
+.ev{background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:start;font-size:14px;line-height:1.35;display:grid;gap:2px}
+.ev small{font-size:12px;color:var(--muted);font-family:var(--f-mono);direction:ltr;text-align:right}
+.ev:active{transform:translateY(1px)}
+.ev.reset{grid-column:1/-1;text-align:center;border-color:var(--cyan);color:var(--cyan);background:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;background:#0b1a30}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips span{font-size:13.5px;color:var(--muted);margin-inline-end:4px}
+.chip{direction:ltr;unicode-bidi:isolate;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;font-family:var(--f-mono)}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}.events{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+<a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 01</b> · Power System Stability · Interactive</div>
+    <h1>ميزان الشبكة</h1>
+    <p>الشبكة المستقرة ليست شبكة لا تتغيّر. هي شبكة تعود إلى التوازن بعد الاضطراب. أطلِق اضطراباً وراقب الموازين الثلاثة.</p>
+    <span class="ill">قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">مستقرة</b><span id="vWhy">الموازين الثلاثة داخل النطاق الطبيعي.</span></div>
+    <div class="meters">
+      <div class="m" id="mF"><small>التردد <span class="en">Frequency</span></small><div class="v"><span id="vF">60.00</span><i>Hz</i></div></div>
+      <div class="m" id="mV"><small>الجهد <span class="en">Voltage</span></small><div class="v"><span id="vV">1.000</span><i>p.u.</i></div></div>
+      <div class="m" id="mA"><small>الزاوية <span class="en">δ</span></small><div class="v"><span id="vA">23.6</span><i>°</i></div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-ev">
+    <h2 id="h-ev">أطلِق اضطراباً <span class="en" style="font-size:12px;color:var(--muted)">Disturbance</span></h2>
+    <div class="events">
+      <button class="ev" id="eTrip" type="button">خروج وحدة توليد<small>−60 MW</small></button>
+      <button class="ev" id="eLoad" type="button">زيادة مفاجئة في الحمل<small>+40 MW</small></button>
+      <button class="ev" id="eCap" type="button">خروج بنك مكثفات<small>−100 MVAr</small></button>
+      <button class="ev" id="eFault1" type="button">عطل على خط يُزال بسرعة<small>clear 0.10 s</small></button>
+      <button class="ev" id="eFault2" type="button">عطل على خط يُزال متأخراً<small>clear 0.45 s</small></button>
+      <button class="ev" id="eFault3" type="button">عطل على خط قرب الحد<small>clear 0.35 s</small></button>
+      <button class="ev reset" id="eReset" type="button">إعادة الضبط</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-tr">
+    <h2 id="h-tr">التردد والجهد خلال آخر ٣٠ ثانية</h2>
+    <canvas id="cvT" width="1040" height="560" aria-label="منحنى التردد والجهد مع الزمن"></canvas>
+    <div class="legend"><span><i style="background:var(--cyan)"></i>التردد</span><span><i style="background:var(--amber)"></i>الجهد</span><span><i style="background:color-mix(in srgb,var(--green) 40%,transparent);height:8px"></i>النطاق الطبيعي</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-bw">
+    <h2 id="h-bw">التزامن: الكرة في الوعاء <span class="en" style="font-size:12px;color:var(--muted)">Rotor Angle</span></h2>
+    <canvas id="cvB" width="1040" height="460" aria-label="كرة تمثل زاوية الدوّار على منحنى الطاقة"></canvas>
+    <p id="bMsg">الكرة في قاع الوعاء: المولّد متزامن مع الشبكة. العطل يدفع الكرة، فإن عبرت قمة التل يفقد المولّد التزامن.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-bal">
+    <h2 id="h-bal">الميزان: التوليد مقابل الحمل</h2>
+    <canvas id="cvL" width="1040" height="340" aria-label="ميزان التوليد مقابل الحمل"></canvas>
+    <div class="ctl"><label for="sG">التوليد المجدول <span class="en" style="color:var(--muted)">Generation</span><output id="oG">800 MW</output></label><input type="range" id="sG" min="600" max="950" step="5" value="800"></div>
+    <div class="ctl"><label for="sL">الحمل <span class="en" style="color:var(--muted)">Load</span><output id="oL">800 MW</output></label><input type="range" id="sL" min="600" max="950" step="5" value="800"></div>
+    <div class="ctl"><label for="sQ">الدعم الردي <span class="en" style="color:var(--muted)">Reactive support</span><output id="oQ">320 MVAr</output></label><input type="range" id="sQ" min="100" max="560" step="10" value="320"></div>
+    <div class="chips" role="group" aria-label="الاحتياطي الدوّار"><span>الاحتياطي الدوّار <span class="en">Spinning reserve</span></span>
+      <button class="chip" type="button" data-r="30" aria-pressed="false">30 MW</button>
+      <button class="chip" type="button" data-r="80" aria-pressed="true">80 MW</button>
+      <button class="chip" type="button" data-r="150" aria-pressed="false">150 MW</button>
+    </div>
+    <p>جرّب: اجعل الحمل أكبر من التوليد بفارق صغير ثم بفارق أكبر من الاحتياطي. المنظّمات <span class="en">(Governors)</span> تغطي الفرق ما دام داخل الاحتياطي.</p>
+  </section>
+
+  <div class="note">
+    <p>اليوم ١ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
+    <p><b style="color:var(--ice)">كيف بُني النموذج:</b> نموذج مبسّط لشبكة سعتها المتصلة <span class="en">1000 MW</span> وترددها الاسمي <span class="en">60 Hz</span>. التردد من معادلة التأرجح الإجمالية مع قصور ذاتي <span class="en">H = 5 s</span> وانحدار منظّم <span class="en">5%</span>. الجهد يتبع فرق القدرة الردية بين الدعم والطلب. الزاوية لمولّد واحد متصل بشبكة كبيرة <span class="en">(SMIB)</span>.</p>
+    <p>النطاقات الملوّنة توضيحية. في الشبكة الحقيقية تعمل الحماية وفصل الأحمال <span class="en">(UFLS)</span> قبل أن يصل التردد إلى المنطقة الحمراء بكثير.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const C={bg:'#0b1a30',line:'#1F3A5f',muted:'#93A9C6',fg:'#E8F0FA',cyan:'#22D3EE',green:'#34D399',amber:'#FBBF24',coral:'#FB7185',white:'#FFFFFF',ice:'#C7D7EE'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// illustrative constants
+const f0=60,H=5,Rg=0.05,Dl=1,S=1000,Tg=1.5;
+const K=Math.PI*f0/H*1, Pm=0.8, Pmax=2.0, Pf=0.3, cD=0.9; // K = w0/(2H)
+const d0=Math.asin(Pm/Pmax);
+let st, hist;
+function init(){
+  st={t:0,df:0,pg:0,V:1,d:d0,w:0,fault:0,lost:false,lostT:0,G:+$('sG').value,L:+$('sL').value,Q:+$('sQ').value,res:st?st.res:80};
+  hist=[];
+}
+st=null;init();
+function setSlider(id,val){const s=$(id);s.value=Math.max(+s.min,Math.min(+s.max,val));read()}
+function read(){st.G=+$('sG').value;st.L=+$('sL').value;st.Q=+$('sQ').value;$('oG').textContent=st.G+' MW';$('oL').textContent=st.L+' MW';$('oQ').textContent=st.Q+' MVAr'}
+['sG','sL','sQ'].forEach(id=>$(id).addEventListener('input',read));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));st.res=+b.dataset.r}));
+$('eTrip').onclick=()=>setSlider('sG',st.G-60);
+$('eLoad').onclick=()=>setSlider('sL',st.L+40);
+$('eCap').onclick=()=>setSlider('sQ',st.Q-100);
+const fault=tc=>{if(st.lost)return;st.fault=tc};
+$('eFault1').onclick=()=>fault(0.10);
+$('eFault2').onclick=()=>fault(0.45);
+$('eFault3').onclick=()=>fault(0.35);
+$('eReset').onclick=()=>{$('sG').value=800;$('sL').value=800;$('sQ').value=320;init();read()};
+
+function step(dt){
+  st.t+=dt;
+  // frequency (aggregate swing + governor with reserve limit)
+  const tgt=Math.max(-200,Math.min(st.res,-(st.df/f0)/Rg*S));
+  st.pg+=(tgt-st.pg)/Tg*dt;
+  st.df+=f0/(2*H)*((st.G+st.pg-st.L*(1+Dl*st.df/f0))/S)*dt;
+  st.df=Math.max(-4,Math.min(4,st.df));
+  // voltage
+  let Vt=1+0.0005*(st.Q-0.4*st.L);
+  if(st.fault>0)Vt=0.35;
+  st.V+=(Vt-st.V)*Math.min(1,dt/(st.fault>0?0.03:0.4));
+  // rotor angle (SMIB)
+  if(!st.lost){
+    const P=st.fault>0?Pf:Pmax;
+    const a=K*(Pm-P*Math.sin(st.d))-cD*st.w;
+    st.w+=a*dt;st.d+=st.w*dt;
+    if(st.fault>0)st.fault=Math.max(0,st.fault-dt);
+    if(st.d>Math.PI){st.lost=true;st.lostT=0}
+  }else{st.lostT+=dt;st.d+=Math.max(st.w,2)*dt;}
+}
+const fBand=f=>Math.abs(f-60)<=0.2?0:Math.abs(f-60)<=0.7?1:2;
+const vBand=v=>Math.abs(v-1)<=0.05?0:Math.abs(v-1)<=0.1?1:2;
+const COL=[C.green,C.amber,C.coral];
+function status(){
+  const f=f0+st.df,V=st.V,deg=st.d*180/Math.PI;
+  const fb=fBand(f),vb=vBand(V);
+  const swinging=Math.abs(st.w)>0.05||st.fault>0;
+  const ab=st.lost?2:(deg>110?2:swinging?1:0);
+  const worst=Math.max(fb,vb,ab);
+  let word=['مستقرة','تحت الاضطراب','غير مستقرة'][worst],why='الموازين الثلاثة داخل النطاق الطبيعي.';
+  if(st.lost)why='فقد المولّد التزامن. في الواقع تفصله الحماية فوراً.';
+  else if(fb===2)why=st.df<0?'العجز أكبر من الاحتياطي: التردد لا يتوقف عن الهبوط.':'فائض توليد كبير: التردد مرتفع جداً.';
+  else if(vb===2)why=V<1?'نقص كبير في القدرة الردية: الجهد منخفض جداً.':'فائض قدرة ردية: الجهد مرتفع جداً.';
+  else if(ab===2)why='الكرة قرب قمة التل: هامش التزامن صغير جداً.';
+  else if(st.fault>0)why='عطل على الخط: الجهد ينهار محلياً والدوّار يتسارع.';
+  else if(swinging)why='المولّد يتأرجح. هل تخمد التأرجحات وتعود الكرة إلى القاع؟';
+  else if(fb===1)why='التردد مستقر عند قيمة جديدة خارج النطاق الطبيعي.';
+  else if(vb===1)why='الجهد خارج النطاق الطبيعي لكنه ليس في منطقة الخطر.';
+  else if(Math.abs(st.G-st.L)>0)why='التوازن عاد عند نقطة جديدة: المنظّمات تغطي الفرق.';
+  return {f,V,deg,fb,vb,ab,worst,word,why};
+}
+const ctxT=$('cvT').getContext('2d'),ctxB=$('cvB').getContext('2d'),ctxL=$('cvL').getContext('2d');
+[ctxT,ctxB,ctxL].forEach(c=>{c.direction='ltr'});
+function plot(c,x0,y0,w,h,lo,hi,nlo,nhi,key,color,ticks,fmt,title){
+  const Y=v=>y0+h-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*h;
+  c.fillStyle='rgba(52,211,153,.10)';c.fillRect(x0,Y(nhi),w,Y(nlo)-Y(nhi));
+  c.strokeStyle=C.line;c.lineWidth=1;c.font='32px "IBM Plex Mono",monospace';c.fillStyle=C.muted;c.textAlign='left';c.textBaseline='middle';
+  ticks.forEach(v=>{c.beginPath();c.moveTo(x0,Y(v));c.lineTo(x0+w,Y(v));c.stroke();c.fillText(fmt(v),x0+w+10,Y(v))});
+  c.textAlign='left';c.fillStyle=C.ice;c.font='600 32px "IBM Plex Mono",monospace';c.fillText(title,x0+4,y0-24);
+  if(hist.length<2)return;
+  const tEnd=st.t,tStart=tEnd-30;
+  c.strokeStyle=color;c.lineWidth=3.5;c.lineJoin='round';c.beginPath();
+  hist.forEach((p,i)=>{const x=x0+(p.t-tStart)/30*w;const y=Y(p[key]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  const last=hist[hist.length-1];c.fillStyle=color;c.beginPath();c.arc(x0+w,Y(last[key]),6,0,7);c.fill();
+}
+function drawT(){
+  const c=ctxT;c.fillStyle=C.bg;c.fillRect(0,0,1040,560);
+  plot(c,20,60,880,200,58.6,61.0,59.8,60.2,'f',C.cyan,[59,60,61],v=>v.toFixed(1),'Frequency · Hz');
+  plot(c,20,345,880,150,0.8,1.15,0.95,1.05,'V',C.amber,[0.9,1.0,1.1],v=>v.toFixed(2),'Voltage · p.u.');
+  c.fillStyle=C.muted;c.font='30px "IBM Plex Mono",monospace';c.textAlign='left';c.fillText('−30 s',20,538);c.textAlign='right';c.fillText('now',900,538);
+}
+function drawB(){
+  const c=ctxB,W=1040,Hh=460;c.fillStyle=C.bg;c.fillRect(0,0,W,Hh);
+  const dl=-70*Math.PI/180,dh=215*Math.PI/180;
+  const U=d=>-Pm*d-Pmax*Math.cos(d);
+  let umin=Infinity,umax=-Infinity;for(let d=dl;d<=dh;d+=0.01){const u=U(d);umin=Math.min(umin,u);umax=Math.max(umax,u)}
+  const X=d=>50+(d-dl)/(dh-dl)*(W-100);const Y=u=>Hh-70-(u-umin)/(umax-umin)*(Hh-150);
+  // landscape (LTR angle axis, drawn in canvas coords)
+  c.beginPath();for(let d=dl;d<=dh;d+=0.01){const x=X(d),y=Y(U(d));d===dl?c.moveTo(x,y):c.lineTo(x,y)}
+  c.lineTo(X(dh),Hh-40);c.lineTo(X(dl),Hh-40);c.closePath();c.fillStyle='rgba(34,211,238,.08)';c.fill();
+  c.beginPath();for(let d=dl;d<=dh;d+=0.01){const x=X(d),y=Y(U(d));d===dl?c.moveTo(x,y):c.lineTo(x,y)}
+  c.strokeStyle=C.cyan;c.lineWidth=3;c.stroke();
+  const dU=Math.PI-d0;
+  c.setLineDash([6,6]);c.strokeStyle=C.muted;c.lineWidth=1.5;
+  [[d0,'δ₀ '+(d0*180/Math.PI).toFixed(1)+'°'],[dU,'hilltop '+(dU*180/Math.PI).toFixed(0)+'°']].forEach(([d,l])=>{c.beginPath();c.moveTo(X(d),Y(U(d))+12);c.lineTo(X(d),Hh-40);c.stroke();c.fillStyle=C.muted;c.font='28px "IBM Plex Mono",monospace';c.textAlign='center';c.fillText(l,X(d),Hh-14)});
+  c.setLineDash([]);
+  // labels
+  c.font='600 34px "IBM Plex Sans Arabic",sans-serif';c.textAlign='center';c.fillStyle=C.green;c.fillText('الوعاء: مستقر',X(d0)+40,Y(U(d0))-150);
+  c.fillStyle=C.coral;c.fillText('قمة التل',X(dU),Y(U(dU))-44);
+  // ball
+  const d=Math.min(st.d,dh+0.6);const bx=X(Math.min(d,dh)),by=st.d>dh?Y(U(dh))+(st.d-dh)*300:Y(U(Math.max(dl,d)));
+  const col=st.lost?C.coral:Math.abs(st.w)>0.05||st.fault>0?C.amber:C.white;
+  c.fillStyle=col;c.beginPath();c.arc(bx,by-16,16,0,7);c.fill();
+  c.fillStyle=C.muted;c.font='28px "IBM Plex Mono",monospace';c.textAlign='left';c.fillText('rotor angle δ →',50,40);
+  if(st.fault>0){c.fillStyle=C.amber;c.textAlign='right';c.font='600 32px "IBM Plex Mono",monospace';c.fillText('FAULT ON',W-50,40)}
+}
+function drawL(){
+  const c=ctxL,W=1040,Hh=340;c.fillStyle=C.bg;c.fillRect(0,0,W,Hh);
+  const gen=st.G+st.pg,load=st.L*(1+Dl*st.df/f0);
+  const diff=gen-load;const ang=Math.max(-0.35,Math.min(0.35,diff/150*0.35));
+  const cx=W/2,cy=100,arm=340;
+  c.fillStyle=C.line;c.beginPath();c.moveTo(cx-40,Hh-30);c.lineTo(cx+40,Hh-30);c.lineTo(cx,cy);c.closePath();c.fill();
+  c.save();c.translate(cx,cy);c.rotate(ang);
+  c.strokeStyle=C.ice;c.lineWidth=6;c.beginPath();c.moveTo(-arm,0);c.lineTo(arm,0);c.stroke();c.restore();
+  // pans: generation on the right (RTL reading start), load on the left
+  const pan=(side,label,val,color)=>{const x=cx+side*arm*Math.cos(ang),y=cy+side*arm*Math.sin(ang);
+    c.strokeStyle=C.muted;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-60,y+60);c.moveTo(x,y);c.lineTo(x+60,y+60);c.stroke();
+    c.fillStyle=color;c.fillRect(x-80,y+60,160,10);
+    c.textAlign='center';c.fillStyle=C.fg;c.font='600 36px "IBM Plex Sans Arabic",sans-serif';c.fillText(label,x,y+112);
+    c.fillStyle=color;c.font='600 36px "IBM Plex Mono",monospace';c.fillText(Math.round(val)+' MW',x,y+156)};
+  pan(1,'التوليد',gen,C.cyan);pan(-1,'الحمل',load,C.amber);
+  c.fillStyle=C.muted;c.font='30px "IBM Plex Mono",monospace';c.textAlign='center';
+  c.fillText('governor +'+Math.round(st.pg)+' / '+st.res+' MW reserve',cx,34);
+}
+function paint(){
+  const s=status();
+  $('vF').textContent=s.f.toFixed(2);$('vV').textContent=s.V.toFixed(3);$('vA').textContent=st.lost?'>180':s.deg.toFixed(1);
+  $('mF').style.setProperty('--st',COL[s.fb]);$('mV').style.setProperty('--st',COL[s.vb]);$('mA').style.setProperty('--st',COL[s.ab]);
+  $('verdict').style.setProperty('--st',COL[s.worst]);$('vWord').textContent=s.word;$('vWhy').textContent=s.why;
+  $('bMsg').textContent=st.lost?'عبرت الكرة قمة التل: فقد المولّد التزامن. اضغط «إعادة الضبط».':st.fault>0?'العطل يخفض القدرة التي يستطيع المولّد تسليمها، فيتسارع الدوّار وتُدفع الكرة نحو قمة التل.':Math.abs(st.w)>0.05?'الكرة تتأرجح داخل الوعاء. التخميد يخفّف كل تأرجحة حتى تستقر في القاع.':'الكرة في قاع الوعاء: المولّد متزامن مع الشبكة. العطل يدفع الكرة، فإن عبرت قمة التل يفقد المولّد التزامن.';
+  drawT();drawB();drawL();
+}
+let last=performance.now(),acc=0,lastH=-1;
+function frame(n){
+  let dt=Math.min(0.1,(n-last)/1000);last=n;
+  const sub=Math.ceil(dt/0.002);for(let i=0;i<sub;i++)step(dt/sub);
+  if(st.t-lastH>=0.1){hist.push({t:st.t,f:f0+st.df,V:st.V});lastH=st.t;while(hist.length&&hist[0].t<st.t-30)hist.shift()}
+  paint();requestAnimationFrame(frame);
+}
+// prefill 30 s of calm history so the chart opens in a working state
+for(let i=0;i<300;i++){step(0.1);hist.push({t:st.t,f:f0+st.df,V:st.V})}lastH=st.t;
+read();paint();requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

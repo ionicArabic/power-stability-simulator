@@ -1,0 +1,166 @@
+[build]
+  publish = "public"
+
+# Old day pages never change, so let browsers cache images briefly; HTML always revalidates.
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Short links: /1 -> /day-01/
+[[redirects]]
+  from = "/1"
+  to = "/day-01/"
+  status = 301
+
+[[redirects]]
+  from = "/2"
+  to = "/day-02/"
+  status = 301
+
+[[redirects]]
+  from = "/3"
+  to = "/day-03/"
+  status = 301
+
+[[redirects]]
+  from = "/4"
+  to = "/day-04/"
+  status = 301
+
+[[redirects]]
+  from = "/5"
+  to = "/day-05/"
+  status = 301
+
+[[redirects]]
+  from = "/6"
+  to = "/day-06/"
+  status = 301
+
+[[redirects]]
+  from = "/7"
+  to = "/day-07/"
+  status = 301
+
+[[redirects]]
+  from = "/8"
+  to = "/day-08/"
+  status = 301
+
+[[redirects]]
+  from = "/9"
+  to = "/day-09/"
+  status = 301
+
+[[redirects]]
+  from = "/10"
+  to = "/day-10/"
+  status = 301
+
+[[redirects]]
+  from = "/11"
+  to = "/day-11/"
+  status = 301
+
+[[redirects]]
+  from = "/12"
+  to = "/day-12/"
+  status = 301
+
+[[redirects]]
+  from = "/13"
+  to = "/day-13/"
+  status = 301
+
+[[redirects]]
+  from = "/14"
+  to = "/day-14/"
+  status = 301
+
+[[redirects]]
+  from = "/15"
+  to = "/day-15/"
+  status = 301
+
+[[redirects]]
+  from = "/16"
+  to = "/day-16/"
+  status = 301
+
+[[redirects]]
+  from = "/17"
+  to = "/day-17/"
+  status = 301
+
+[[redirects]]
+  from = "/18"
+  to = "/day-18/"
+  status = 301
+
+[[redirects]]
+  from = "/19"
+  to = "/day-19/"
+  status = 301
+
+[[redirects]]
+  from = "/20"
+  to = "/day-20/"
+  status = 301
+
+[[redirects]]
+  from = "/21"
+  to = "/day-21/"
+  status = 301
+
+[[redirects]]
+  from = "/22"
+  to = "/day-22/"
+  status = 301
+
+[[redirects]]
+  from = "/23"
+  to = "/day-23/"
+  status = 301
+
+[[redirects]]
+  from = "/24"
+  to = "/day-24/"
+  status = 301
+
+[[redirects]]
+  from = "/25"
+  to = "/day-25/"
+  status = 301
+
+[[redirects]]
+  from = "/26"
+  to = "/day-26/"
+  status = 301
+
+[[redirects]]
+  from = "/27"
+  to = "/day-27/"
+  status = 301
+
+[[redirects]]
+  from = "/28"
+  to = "/day-28/"
+  status = 301
+
+[[redirects]]
+  from = "/29"
+  to = "/day-29/"
+  status = 301
+
+[[redirects]]
+  from = "/30"
+  to = "/day-30/"
+  status = 301
+

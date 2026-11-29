@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استقرار الشبكة في ٣٠ يوماً · محاكاة تفاعلية</title>
+<meta name="description" content="كل يوم فكرة واحدة عن استقرار الشبكة الكهربائية مع محاكاة تفاعلية تجرّبها على جوالك. بالعربية مع المصطلحات الإنجليزية. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://power-stability-simulator.netlify.app/">
+<meta name="theme-color" content="#0A1628">
+<!-- Link previews (LinkedIn, X, WhatsApp, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="استقرار الشبكة في ٣٠ يوماً · محاكاة تفاعلية">
+<meta property="og:description" content="كل يوم فكرة واحدة عن استقرار الشبكة الكهربائية مع محاكاة تفاعلية تجرّبها على جوالك. بالعربية مع المصطلحات الإنجليزية. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://power-stability-simulator.netlify.app/">
+<meta property="og:image" content="https://power-stability-simulator.netlify.app/assets/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="استقرار الشبكة في ٣٠ يوماً · محاكاة تفاعلية">
+<meta name="twitter:description" content="كل يوم فكرة واحدة عن استقرار الشبكة الكهربائية مع محاكاة تفاعلية تجرّبها على جوالك. بالعربية مع المصطلحات الإنجليزية. قيم توضيحية لأغراض تعليمية.">
+<meta name="twitter:image" content="https://power-stability-simulator.netlify.app/assets/og-home.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--cyan:#22D3EE;--amber:#FBBF24;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7;
+ background-image:linear-gradient(rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:22px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--muted);direction:ltr;text-align:right}
+.eyebrow b{color:var(--cyan)}
+h1{font-family:var(--f-display);font-size:clamp(28px,6vw,40px);line-height:1.25;margin:0}
+p{margin:0}.lede{color:var(--ice)}
+.pres{display:flex;align-items:center;gap:12px}
+.pres img{width:56px;height:56px;border-radius:50%;border:3px solid var(--cyan);object-fit:cover}
+.pres b{display:block;font-family:var(--f-display)}.pres span{color:var(--muted);font-size:13px}
+.ill{color:var(--amber);font-size:13px;border:1px solid rgba(251,191,36,.5);border-radius:6px;padding:2px 9px;justify-self:start}
+.series{display:grid;gap:8px}
+.series h2{font-family:var(--f-display);font-size:18px;margin:12px 0 2px;color:var(--c);border-top:2px solid var(--c);padding-top:10px}
+.day{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-decoration:none}
+.day .n{font-family:var(--f-mono);font-weight:600;color:var(--c);direction:ltr;flex:none;width:58px}
+.day .t{min-width:0;flex:1}.day .t small{display:block;font-family:var(--f-mono);color:var(--muted);direction:ltr;text-align:right;font-size:12px}
+.day .go{flex:none;font-size:13px;color:var(--cyan)}
+.day.soon{opacity:.55}.day.soon .go{color:var(--muted)}
+a.day:hover,a.day:focus-visible{border-color:var(--cyan);outline:none}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+<div class="wrap">
+  <div class="eyebrow"><b>30 DAYS</b> · POWER SYSTEM STABILITY · INTERACTIVE</div>
+  <h1>استقرار الشبكة في ٣٠ يوماً</h1>
+  <p class="lede">كل يوم فكرة هندسية واحدة عن استقرار الشبكة الكهربائية، مع محاكاة تفاعلية تجرّبها على جوالك. بالعربية مع المصطلحات الإنجليزية، ورياضيات بالحد الأدنى.</p>
+  <div class="pres"><img src="assets/presenter.jpg" alt="م. موسى العكش"><div><b>م. موسى العكش</b><span>مدرب متعاون</span></div></div>
+  <span class="ill">قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  <div id="list"></div>
+  <footer>تُضاف محاكاة جديدة كل يوم. احفظ هذه الصفحة للعودة إلى كل الأيام.</footer>
+</div>
+<script>
+// To publish a new day: create /day-NN/ and add its number to LIVE.
+const LIVE=[1];
+const SER={"s1": ["#22D3EE", "التحكم في الجهد"], "s2": ["#FBBF24", "التحكم في التوليد"], "s3": ["#34D399", "التحكم في التردد"], "s4": ["#FFFFFF", "الاستقرار الزاوي"], "s5": ["#FB7185", "الاضطرابات وإعادة التشغيل"]};
+const DAYS=[{"n": 1, "s": "s1", "t": "ماذا يعني أن تكون الشبكة «مستقرة»؟", "en": "Power System Stability"}, {"n": 2, "s": "s1", "t": "الوحدة النسبية: لغة الأرقام في الشبكة", "en": "Per Unit (p.u.)"}, {"n": 3, "s": "s1", "t": "مكثف التوازي يرفع الجهد", "en": "Shunt Capacitor"}, {"n": 4, "s": "s1", "t": "تأثير فيرانتي ومفاعل التوازي", "en": "Ferranti Effect · Shunt Reactor"}, {"n": 5, "s": "s1", "t": "SVC مقابل STATCOM عند هبوط الجهد", "en": "SVC vs STATCOM"}, {"n": 6, "s": "s1", "t": "زاوية الإشعال في TCR", "en": "TCR Firing Angle"}, {"n": 7, "s": "s1", "t": "SIL مرجع وليس حدّاً", "en": "Surge Impedance Loading"}, {"n": 8, "s": "s1", "t": "مغيّر المآخذ: نقطة الضبط والنطاق الميت", "en": "OLTC · Deadband · Time Delay"}, {"n": 9, "s": "s1", "t": "المعزّز مقابل محوّل إزاحة الطور", "en": "Booster vs Phase Shifter"}, {"n": 10, "s": "s1", "t": "حالة محطة تحويل: اختر الحل", "en": "Substation Case Study"}, {"n": 11, "s": "s2", "t": "المنظّم يحرّك MW والتهييج يحرّك MVAr", "en": "Governor · Excitation · AVR"}, {"n": 12, "s": "s2", "t": "مخطط الفازور وزاوية القدرة", "en": "Phasor Diagram · Power Angle δ"}, {"n": 13, "s": "s2", "t": "منحنى القدرة للمولّد", "en": "Generator Capability Curve"}, {"n": 14, "s": "s3", "t": "التوليد = الحمل، فيبقى التردد 60 Hz", "en": "Power Balance & Frequency"}, {"n": 15, "s": "s3", "t": "خاصية الانحدار", "en": "Droop Characteristic"}, {"n": 16, "s": "s3", "t": "مولّدان على التوازي وزيادة حمل", "en": "Parallel Operation · Load Sharing"}, {"n": 17, "s": "s3", "t": "القصور الذاتي ومعدل تغيّر التردد", "en": "Inertia · RoCoF"}, {"n": 18, "s": "s3", "t": "الحلقة الأولية والثانوية", "en": "ALFC · Primary & Secondary Loops"}, {"n": 19, "s": "s3", "t": "فصل الأحمال بالتردد المنخفض", "en": "UFLS · Load Shedding"}, {"n": 20, "s": "s4", "t": "ثلاثة أنواع للاستقرار", "en": "Steady-State · Transient · Dynamic"}, {"n": 21, "s": "s4", "t": "منحنى زاوية القدرة", "en": "Power-Angle Curve (P–δ)"}, {"n": 22, "s": "s4", "t": "منحنى التأرجح بعد زيادة مفاجئة في الحمل", "en": "Swing Curve"}, {"n": 23, "s": "s4", "t": "معيار المساحات المتساوية بالصور", "en": "Equal Area Criterion"}, {"n": 24, "s": "s4", "t": "زمن الإزالة الحرج", "en": "Critical Clearing Time (CCT)"}, {"n": 25, "s": "s4", "t": "إعادة إغلاق القاطع: في الوقت أم متأخراً؟", "en": "Auto-Reclosing"}, {"n": 26, "s": "s4", "t": "كيف تبني برامج المحاكاة منحنى التأرجح", "en": "Step-by-Step Swing Solution"}, {"n": 27, "s": "s5", "t": "حمل زائد في يوم حار", "en": "Transformer Overload · Thermal"}, {"n": 28, "s": "s5", "t": "هبوط الجهد وبنك المكثفات", "en": "Voltage Dip · Capacitor Bank"}, {"n": 29, "s": "s5", "t": "عطل على مغذٍّ وتنسيق الحماية", "en": "Feeder Fault · Protection Coordination"}, {"n": 30, "s": "s5", "t": "الانطفاء الشامل وإعادة التشغيل من الصفر", "en": "Blackout · Black Start"}];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let h='';
+for(const [sid,[c,name]] of Object.entries(SER)){
+  h+=`<section class="series" style="--c:${c}"><h2>${name}</h2>`;
+  for(const d of DAYS.filter(x=>x.s===sid)){
+    const nn=String(d.n).padStart(2,'0');const live=LIVE.includes(d.n);
+    const inner=`<span class="n">DAY ${nn}</span><span class="t">${esc(d.t)}<small>${esc(d.en)}</small></span><span class="go">${live?'افتح ←':'قريباً'}</span>`;
+    h+=live?`<a class="day" href="day-${nn}/">${inner}</a>`:`<div class="day soon" aria-disabled="true">${inner}</div>`;
+  }
+  h+='</section>';
+}
+document.getElementById('list').innerHTML=h;
+</script>
+</body>
+</html>

@@ -144,7 +144,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
     <canvas id="cvL" width="1040" height="340" aria-label="ميزان التوليد مقابل الحمل"></canvas>
     <div class="ctl"><label for="sG">التوليد المجدول <span class="en" style="color:var(--muted)">Generation</span><output id="oG">800 MW</output></label><input type="range" id="sG" min="600" max="950" step="5" value="800"></div>
     <div class="ctl"><label for="sL">الحمل <span class="en" style="color:var(--muted)">Load</span><output id="oL">800 MW</output></label><input type="range" id="sL" min="600" max="950" step="5" value="800"></div>
-    <div class="ctl"><label for="sQ">الدعم الردي <span class="en" style="color:var(--muted)">Reactive support</span><output id="oQ">320 MVAr</output></label><input type="range" id="sQ" min="100" max="560" step="10" value="320"></div>
+    <div class="ctl"><label for="sQ">القدرة غير الفعّالة <span class="en" style="color:var(--muted)">Q</span><output id="oQ">320 MVAr</output></label><input type="range" id="sQ" min="100" max="560" step="10" value="320"></div>
     <div class="chips" role="group" aria-label="الاحتياطي الدوّار"><span>الاحتياطي الدوّار <span class="en">Spinning reserve</span></span>
       <button class="chip" type="button" data-r="30" aria-pressed="false">30 MW</button>
       <button class="chip" type="button" data-r="80" aria-pressed="true">80 MW</button>
@@ -155,7 +155,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px;margin:0}
 
   <div class="note">
     <p>اليوم ١ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
-    <p><b style="color:var(--ice)">كيف بُني النموذج:</b> نموذج مبسّط لشبكة سعتها المتصلة <span class="en">1000 MW</span> وترددها الاسمي <span class="en">60 Hz</span>. التردد من معادلة التأرجح الإجمالية مع قصور ذاتي <span class="en">H = 5 s</span> وانحدار منظّم <span class="en">5%</span>. الجهد يتبع فرق القدرة الردية بين الدعم والطلب. الزاوية لمولّد واحد متصل بشبكة كبيرة <span class="en">(SMIB)</span>.</p>
+    <p><b style="color:var(--ice)">كيف بُني النموذج:</b> نموذج مبسّط لشبكة سعتها المتصلة <span class="en">1000 MW</span> وترددها الاسمي <span class="en">60 Hz</span>. التردد من معادلة التأرجح الإجمالية مع قصور ذاتي <span class="en">H = 5 s</span> وانحدار منظّم <span class="en">5%</span>. الجهد يتبع فرق القدرة غير الفعّالة بين الدعم والطلب. الزاوية لمولّد واحد متصل بشبكة كبيرة <span class="en">(SMIB)</span>.</p>
     <p>النطاقات الملوّنة توضيحية. في الشبكة الحقيقية تعمل الحماية وفصل الأحمال <span class="en">(UFLS)</span> قبل أن يصل التردد إلى المنطقة الحمراء بكثير.</p>
   </div>
 </div>
@@ -225,7 +225,7 @@ function status(){
   let word=['مستقرة','تحت الاضطراب','غير مستقرة'][worst],why='الموازين الثلاثة داخل النطاق الطبيعي.';
   if(st.lost)why='فقد المولّد التزامن. في الواقع تفصله الحماية فوراً.';
   else if(fb===2)why=st.df<0?'العجز أكبر من الاحتياطي: التردد لا يتوقف عن الهبوط.':'فائض توليد كبير: التردد مرتفع جداً.';
-  else if(vb===2)why=V<1?'نقص كبير في القدرة الردية: الجهد منخفض جداً.':'فائض قدرة ردية: الجهد مرتفع جداً.';
+  else if(vb===2)why=V<1?'نقص كبير في القدرة غير الفعّالة: الجهد منخفض جداً.':'فائض في القدرة غير الفعّالة: الجهد مرتفع جداً.';
   else if(ab===2)why='الكرة قرب قمة التل: هامش التزامن صغير جداً.';
   else if(st.fault>0)why='عطل على الخط: الجهد ينهار محلياً والدوّار يتسارع.';
   else if(swinging)why='المولّد يتأرجح. هل تخمد التأرجحات وتعود الكرة إلى القاع؟';
